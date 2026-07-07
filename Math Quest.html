@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdTech Portfolio: Adaptive Math Quest</title>
+    <style>
+        :root {
+            --primary: #4caf50;
+            --primary-dark: #388e3c;
+            --bg-dark: #1a1b2f;
+            --card-bg: #282a45;
+            --text-light: #ffffff;
+            --accent-gold: #ffeb3b;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #portfolio-app {
+            width: 900px;
+            height: 600px;
+            background: linear-gradient(to bottom, #2b1a4a, #181935);
+            border: 6px solid #ffd700;
+            border-radius: 24px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Top HUD Bar */
+        #hud-bar {
+            height: 70px;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 25px;
+            border-bottom: 3px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .hud-item {
+            font-size: 1.4rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #badge-container {
+            color: var(--accent-gold);
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.4);
+        }
+
+        /* Main Workspace split into columns */
+        #main-layout {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: calc(100% - 70px);
+        }
+
+        /* Left Side: Avatar Panel */
+        #avatar-panel {
+            background: rgba(0, 0, 0, 0.15);
+            border-right: 3px solid rgba(255, 215, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        #monster-container {
+            width: 200px;
+            height: 200px;
+            position: relative;
+        }
+
+        .monster-eye {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pupil {
+            background: #111;
+            border-radius: 50%;
+            width: 12px;
+            height: 12px;
+            transition: transform 0.1s ease-out;
+        }
+
+        #bubble-speech {
+            background: white;
+            color: #222;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            text-align: center;
+            max-width: 80%;
+            box-shadow: 0 6px 0 #ddd;
+            position: relative;
+        }
+
+        #bubble-speech::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 0 10px 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent white transparent;
+        }
+
+        /* Right Side: Problem solving arena & scratchpad */
+        #work-arena {
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            gap: 20px;
+        }
+
+        #question-box {
+            background: var(--card-bg);
+            border-radius: 18px;
+            padding: 25px;
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            box-shadow: 0 8px 0 rgba(0,0,0,0.2);
+            border: 2px solid rgba(255,255,255,0.05);
+        }
+
+        #input-row {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        #answer-input {
+            width: 180px;
+            height: 60px;
+            border-radius: 14px;
+            border: 3px solid #ffd700;
+            background: #fff;
+            color: #222;
+            font-size: 2.2rem;
+            font-family: inherit;
+            text-align: center;
+            font-weight: bold;
+            outline: none;
+        }
+
+        #submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 35px;
+            font-size: 1.5rem;
+            font-family: inherit;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 var(--primary-dark);
+        }
+
+        #submit-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--primary-dark);
+        }
+
+        /* Scratchpad Canvas Setup */
+        #scratchpad-container {
+            flex: 1;
+            background: #202236;
+            border-radius: 14px;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #scratchpad-label {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.4);
+            pointer-events: none;
+        }
+
+        #clear-pad-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 15px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ccc;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        #clear-pad-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        canvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Modals / Screens */
+        .overlay-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 27, 47, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+
+        .avatar-option {
+            width: 90px;
+            height: 90px;
+            cursor: pointer;
+            border: 4px solid transparent;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .avatar-option:hover {
+            transform: scale(1.1);
+        }
+
+        .avatar-option.selected {
+            border-color: #ffd700;
+            background: rgba(255,255,255,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="portfolio-app">
+        <div id="hud-bar">
+            <div class="hud-item" style="color: #66ff66;">🎯 Streak: <span id="streak-val">0</span></div>
+            <div class="hud-item" style="color: #00f2fe;">📈 Level: <span id="level-val">1</span></div>
+            <div class="hud-item" id="badge-container">🏆 Stars: <span id="stars-val">0</span></div>
+        </div>
+
+        <div id="main-layout">
+            <div id="avatar-panel">
+                <div id="monster-container">
+                    <canvas id="monsterCanvas" width="200" height="200"></canvas>
+                </div>
+                <div id="bubble-speech">Let's solve some math together!</div>
+            </div>
+
+            <div id="work-arena">
+                <div id="question-box">5 + 3 = ?</div>
+                
+                <div id="input-row">
+                    <input type="number" id="answer-input" placeholder="?" autocomplete="off">
+                    <button id="submit-btn" onclick="verifyAnswer()">SUBMIT</button>
+                </div>
+
+                <div id="scratchpad-container">
+                    <span id="scratchpad-label">✏️ Scratchpad: Draw out your work here</span>
+                    <button id="clear-pad-btn" onclick="clearScratchpad()">Clear Pad</button>
+                    <canvas id="scratchCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div id="setup-screen" class="overlay-screen">
+            <h2 style="font-size: 2.5rem; margin-bottom: 5px; color: #ffd700;">CHOOSE YOUR MONSTER</h2>
+            <p style="color: #aaa; margin-bottom: 30px;">Select a buddy to guide your arithmetic operations</p>
+            <div style="display: flex; gap: 20px; margin-bottom: 40px;" id="avatar-selection-row">
+                <div class="avatar-option selected" style="background-color: #ff355e;" onclick="selectMonsterColor('#ff355e', this)"></div>
+                <div class="avatar-option" style="background-color: #50bfe6;" onclick="selectMonsterColor('#50bfe6', this)"></div>
+                <div class="avatar-option" style="background-color: #66ff66;" onclick="selectMonsterColor('#66ff66', this)"></div>
+                <div class="avatar-option" style="background-color: #ff00cc;" onclick="selectMonsterColor('#ff00cc', this)"></div>
+            </div>
+            <button class="action" style="background: #4caf50; font-size: 1.5rem; padding: 12px 40px; border-radius: 30px; border:none; color:white; font-weight:bold; cursor:pointer;" onclick="closeSetup()">ENTER CLASSROOM</button>
+        </div>
+    </div>
+
+    <script>
+        // Setup references
+        const scratchCanvas = document.getElementById("scratchCanvas");
+        const sCtx = scratchCanvas.getContext("2d");
+        const monsterCanvas = document.getElementById("monsterCanvas");
+        const mCtx = monsterCanvas.getContext("2d");
+
+        // Game Metrics trackers
+        let score = 0;
+        let streak = 0;
+        let level = 1;
+        let currentAnswer = 0;
+        let monsterColor = '#ff355e';
+        let isDrawing = false;
+
+        // Eye state coordinates for interactive tracking
+        let eyeLeftPos = { x: 80, y: 90 };
+        let eyeRightPos = { x: 120, y: 90 };
+        let trackingTarget = { x: 100, y: 100 };
+
+        // DOM elements updates pointers
+        const inputField = document.getElementById("answer-input");
+        const speechBubble = document.getElementById("bubble-speech");
+
+        // Initialize Scratchpad drawing mechanics
+        function resizeScratchpad() {
+            const container = scratchCanvas.parentElement;
+            scratchCanvas.width = container.clientWidth;
+            scratchCanvas.height = container.clientHeight;
+            clearScratchpad();
+        }
+
+        // Handle drawing events on scratchpad context layers
+        scratchCanvas.addEventListener('mousedown', (e) => { isDrawing = true; drawOnPad(e); });
+        scratchCanvas.addEventListener('mousemove', drawOnPad);
+        window.addEventListener('mouseup', () => isDrawing = false);
+
+        // Mobile touch support for scratchpad
+        scratchCanvas.addEventListener('touchstart', (e) => { isDrawing = true; drawOnPad(e.touches[0]); });
+        scratchCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); drawOnPad(e.touches[0]); }, { passive: false });
+        window.addEventListener('touchend', () => isDrawing = false);
+
+        function drawOnPad(e) {
+            if (!isDrawing) return;
+            const rect = scratchCanvas.getBoundingClientRect();
+            const x = (e.clientX || e.pageX) - rect.left;
+            const y = (e.clientY || e.pageY) - rect.top;
+
+            sCtx.lineWidth = 3;
+            sCtx.lineCap = 'round';
+            sCtx.strokeStyle = 'rgba(255, 235, 59, 0.7)'; // Glow yellow ink trail matrix properties
+
+            if (e.type === 'mousedown' || e.type === 'touchstart') {
+                sCtx.beginPath();
+                sCtx.moveTo(x, y);
+            } else {
+                sCtx.lineTo(x, y);
+                sCtx.stroke();
+            }
+        }
+
+        function clearScratchpad() {
+            sCtx.fillStyle = '#202236';
+            sCtx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+        }
+
+        // Companion Avatar Setup drawing functions using vector graphics pipeline loops
+        function selectMonsterColor(color, element) {
+            monsterColor = color;
+            document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            drawMonster();
+        }
+
+        function closeSetup() {
+            document.getElementById("setup-screen").style.display = "none";
+            resizeScratchpad();
+            generateProblem();
+            setInterval(drawMonster, 60); // Kick-start rendering loop for eye animations updates
+        }
+
+        function drawMonster() {
+            mCtx.clearRect(0, 0, monsterCanvas.width, monsterCanvas.height);
+            
+            // Draw Body blob shape
+            mCtx.fillStyle = monsterColor;
+            mCtx.beginPath();
+            mCtx.arc(100, 110, 65, 0, Math.PI * 2);
+            mCtx.fill();
+
+            // Draw cute horns
+            mCtx.fillStyle = '#ffffff';
+            mCtx.beginPath();
+            mCtx.moveTo(50, 60); mCtx.lineTo(35, 30); mCtx.lineTo(70, 55); mCtx.closePath(); mCtx.fill();
+            mCtx.beginPath();
+            mCtx.moveTo(150, 60); mCtx.lineTo(165, 30); mCtx.lineTo(130, 55); mCtx.closePath(); mCtx.fill();
+
+            // Render interactive eyes scaling vector updates
+            renderEye(eyeLeftPos.x, eyeLeftPos.y);
+            renderEye(eyeRightPos.x, eyeRightPos.y);
+
+            // Mouth
+            mCtx.strokeStyle = '#111';
+            mCtx.lineWidth = 4;
+            mCtx.lineCap = 'round';
+            mCtx.beginPath();
+            if(streak > 3) {
+                // Happy smile shape when on a correct streak
+                mCtx.arc(100, 125, 18, 0, Math.PI);
+            } else {
+                mCtx.arc(100, 135, 12, Math.PI, 0);
+            }
+            mCtx.stroke();
+        }
+
+        function renderEye(ex, ey) {
+            // Main white outline eyeball loop
+            mCtx.fillStyle = '#ffffff';
+            mCtx.beginPath();
+            mCtx.arc(ex, ey, 16, 0, Math.PI * 2);
+            mCtx.fill();
+
+            // Dynamic tracking calculation matrix mapping pupils direction metrics safely towards current cursor properties
+            const angle = Math.atan2(trackingTarget.y - ey, trackingTarget.x - ex);
+            const dist = 5;
+            const pupilX = ex + Math.cos(angle) * dist;
+            const pupilY = ey + Math.sin(angle) * dist;
+
+            mCtx.fillStyle = '#111111';
+            mCtx.beginPath();
+            mCtx.arc(pupilX, pupilY, 7, 0, Math.PI * 2);
+            mCtx.fill();
+        }
+
+        // Track target locations absolute to mouse vector layers movements inside workspace architecture window wrapper blocks
+        window.addEventListener('mousemove', (e) => {
+            const rect = monsterCanvas.getBoundingClientRect();
+            trackingTarget.x = e.clientX - rect.left;
+            trackingTarget.y = e.clientY - rect.top;
+        });
+
+        // Adaptive problem generating engine algorithm architecture modules setups logic functions loops
+        function generateProblem() {
+            let n1, n2, operationSymbol;
+            
+            // Scaled complexity parameters adjusting equations parameters relative to user current levels matrix parameters
+            if (level === 1) {
+                n1 = Math.floor(Math.random() * 8) + 1;
+                n2 = Math.floor(Math.random() * 8) + 1;
+                currentAnswer = n1 + n2;
+                operationSymbol = "+";
+            } else if (level === 2) {
+                n1 = Math.floor(Math.random() * 15) + 5;
+                n2 = Math.floor(Math.random() * n1);
+                currentAnswer = n1 - n2;
+                operationSymbol = "-";
+            } else {
+                n1 = Math.floor(Math.random() * 5) + 2;
+                n2 = Math.floor(Math.random() * 9) + 1;
+                currentAnswer = n1 * n2;
+                operationSymbol = "×";
+            }
+
+            document.getElementById("question-box").innerText = `${n1} ${operationSymbol} ${n2} = ?`;
+            inputField.value = "";
+            inputField.focus();
+        }
+
+        function verifyAnswer() {
+            const userAns = parseInt(inputField.value);
+            if(isNaN(userAns)) return;
+
+            if (userAns === currentAnswer) {
+                score += 10;
+                streak++;
+                
+                // Adaptive Level adjustments check
+                if(streak >= 4 && level === 1) { level = 2; speechBubble.innerText = "Wow! Level 2 unlocked: Subtraction time!"; }
+                else if(streak >= 8 && level === 2) { level = 3; speechBubble.innerText = "Amazing! Level 3 unlocked: Multiplication time!"; }
+                else {
+                    const praises = ["Incredible job!", "You're a math wizard!", "Perfect!", "Keep it going!"];
+                    speechBubble.innerText = praises[Math.floor(Math.random() * praises.length)];
+                }
+                
+                clearScratchpad();
+                updateHUD();
+                generateProblem();
+            } else {
+                streak = 0; // Break streak tracking validation rules
+                speechBubble.innerText = `Not quite right! Let's check the solution steps.`;
+                updateHUD();
+                inputField.select();
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById("streak-val").innerText = streak;
+            document.getElementById("level-val").innerText = level;
+            document.getElementById("stars-val").innerText = Math.floor(score / 10);
+        }
+
+        // Support clicking enter inside inputs array elements wrapper boundaries triggers safely validation verification functions execution routes
+        inputField.addEventListener("keyup", (e) => { if (e.key === "Enter") verifyAnswer(); });
+
+        // Build default template design canvas structure assets mapping setup logic initialization
+        drawMonster();
+    </script>
+</body>
+</html>
